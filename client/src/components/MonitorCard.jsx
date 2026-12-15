@@ -28,7 +28,13 @@ export default function MonitorCard({ monitor, onCheck, onDelete }) {
         {history.checks.slice(0, 5).map((c) => (
           <span key={c._id} className={`dot ${c.status}`} title={`${c.status} · ${c.responseTimeMs}ms`} />
         ))}
-        {history.checks[0] && <small>Latest: {history.checks[0].responseTimeMs} ms</small>}
+        {history.checks[0] && (
+  <small>
+    {history.checks[0].status === 'up'
+      ? `Latest: ${history.checks[0].responseTimeMs} ms`
+      : `Failed: ${history.checks[0].error || 'no response'}`}
+  </small>
+)}
       </div>
 
       <div className="actions">

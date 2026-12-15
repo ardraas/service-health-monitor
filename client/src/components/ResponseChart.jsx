@@ -6,7 +6,7 @@ export default function ResponseChart({ checks }) {
     .reverse()
     .filter((c) => c.status === 'up')
     .map((c) => ({
-      time: new Date(c.checkedAt || c.createdAt).toLocaleTimeString(),
+      time: new Date(c.createdAt).toLocaleTimeString(),
       ms: c.responseTimeMs,
     }));
 
