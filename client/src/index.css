@@ -23,3 +23,8 @@ button.danger { background: #dc2626; }
 .dot.up { background: #16a34a; }
 .dot.down { background: #dc2626; }
 .actions { display: flex; gap: 8px; }
+.log { margin: 12px 0; font-size: 13px; }
+.log summary { cursor: pointer; color: #2563eb; }
+.log table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.log th, .log td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e5e7eb; }
+.log .badge { font-size: 11px; padding: 2px 8px; }
