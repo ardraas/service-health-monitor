@@ -118,8 +118,6 @@ Open http://localhost:5173. The server prints "MongoDB connected" and "Scheduler
 
 ## Screenshots
 
-TODO: save screenshots in a `docs/` folder and link them here.
-
 ![Dashboard](docs/dashboard.png)
 
 ## Testing
@@ -170,14 +168,28 @@ The scheduler's timing logic and the React frontend were tested manually only:
 
 ## AI development experience (Code0)
 
-TODO: write this after actually using Code0. Don't fill it in with tasks that didn't happen.
+I used the Code0 VS Code extension from the testing phase onward, mainly as a reviewer: I asked it to read my code and tests and point out gaps, then I checked each point against the code myself. The earlier parts of the app (backend CRUD, scheduler, React UI) were built before I set up Code0, with help from a general AI assistant; I wrote and tested the code and can explain it. Code0 needs the GitHub Copilot CLI installed and signed in, which I had to set up before it would run. Full notes are in [`code0-notes.md`](code0-notes.md).
 
-For each of 3-5 tasks, record:
+### Task 1: Reviewing my first API tests
+- **Asked:** which edge cases are missing from `monitor.test.js`.
+- **Produced:** a list of gaps: validation boundaries, defaults, ID handling, list/delete, check-now behaviour, history.
+- **I verified/changed:** I kept the cases that matched my code and turned them into tests. My `ftp://` test failed, which exposed that the validator accepted a protocol the pinger can't use. I fixed it. Code0 also searched the wrong folder first, and one point (test database "coverage risk") was too vague to use.
+- **Outcome:** `monitor.crud.test.js` (16 tests) and an http/https-only URL rule.
 
-1. **Task:** what you used Code0 for
-2. **What I asked / what it produced**
-3. **What I verified or fixed myself**
-4. **Outcome:** what ended up in the repo
+### Task 2: Reviewing the check-endpoint tests against `pingService`
+- **Asked:** which `pingService` branches my check tests don't cover.
+- **Produced:** missing status boundaries, the error-message fallback, saved state after failures, response time, a save failure.
+- **I verified/changed:** I compared each point with the code. One was overstated (the network-failure test already checked the saved result). I skipped asserting axios's `timeout` setting, since that tests implementation details rather than behaviour.
+- **Outcome:** extra tests for 200/301/399/400/404/503, the `err.message` fallback, saved monitor state and a 500 on save failure (33 tests in total).
+
+### Task 3: Understanding the scheduler and restarts
+- **Asked:** how `scheduler.js` decides which monitors are due, and what happens on restart.
+- **Produced:** an explanation of the once-a-minute cron tick and the `lastCheckedAt` comparison, plus limitations (minute precision, multiple instances, no catch-up of missed checks).
+- **I verified/changed:** 
+- Scheduling runs inside the API process once per minute, so timing is minute-level. After a restart the cron job is re-registered and overdue monitors are picked up on the next tick; checks missed while the server was off are not made up, so history has a gap.
+- Running several server instances would check each monitor several times.
+- Test coverage is for the backend only; the scheduler timing and the React UI were tested manually., see below.
+- **Outcome:** FILL IN, e.g. the limitations listed below.
 
 ## Author
 
