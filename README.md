@@ -103,7 +103,7 @@ Open http://localhost:5173. The server prints "MongoDB connected" and "Scheduler
 
 TODO: save screenshots in a `docs/` folder and link them here.
 
-![![alt text](image.png)](docs/dashboard.png)
+![Dashboard](docs/dashboard.png)
 
 ## Testing
 
