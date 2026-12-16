@@ -14,3 +14,10 @@
 - **What Code0 produced:** it read both files and listed gaps: only HTTP 200 and 500 tested, the 399/400 boundary, errors without a `code`, axios config, saved state after failures, response time, and a database save failure.
 - **What I verified myself:** I compared each point with the code. Most were correct. One overstated: it said the network-failure test didn't check the saved `CheckResult`, but it already checked status and error. I chose not to test the axios `timeout`/`validateStatus` settings, since that would test implementation details rather than behaviour.
 - **Outcome:** added tests for status boundaries (200, 301, 399, 400, 404, 503), the `err.message` fallback, saved monitor state, response time, and a 500 on save failure.
+## Activity 3: Understanding the scheduler and restart behaviour
+
+- **Task:** understand how scheduled checks work and what happens on server restart
+- **What I asked:** "Explain how server/src/services/scheduler.js decides which monitors are due for a check, and what happens to scheduled checks when the server restarts. List edge cases or limitations"
+- **What Code0 produced:** it read `scheduler.js` and `server.js` and explained that a cron job runs every minute (`* * * * *`), checking monitors with no `lastCheckedAt` or where `intervalMinutes` has elapsed. On restart, the cron job is re-registered after DB connection and picks up overdue monitors on the next tick without replaying missed checks. It also flagged minute-level precision, multi-instance duplicate checks, and lack of immediate retries.
+- **What I verified myself:** I inspected the PowerShell commands (`git status`, `git diff`, `Get-Content`) before approving them and cross-checked Code0's explanation against `scheduler.js` and `server.js`. Note: Code0's point about slow checks overlapping is mostly theoretical here because `pingService` has a 10-second timeout while ticks are 60 seconds apart.
+- **Outcome:** updated the README's Known limitations section with the restart and single-instance constraints.
