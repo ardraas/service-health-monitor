@@ -22,8 +22,9 @@ A MERN-stack app that monitors websites and APIs. Add an endpoint, and the backe
 - **MongoDB** with Mongoose
 - **Express.js** and **Node.js**
 - **React** (Vite), Axios, Recharts
-- TODO: scheduler library (`node-cron` or `setInterval`, whichever your scheduler uses)
-
+- **node-cron** to run scheduled checks, **Axios** to make the HTTP requests
+- **express-validator** for input validation
+- **Jest** and **Supertest** for automated API tests
 ## Architecture
 
 ```
@@ -38,7 +39,16 @@ service-health-monitor/
 │           ├── ResponseChart.jsx
 │           └── CheckLog.jsx
 ├── server/                  # Express backend
-│   ├── src/                 # TODO: list your actual folders (models, controllers, routes, middleware, services)
+│   ├── src/
+│   │   ├── config/          # MongoDB connection
+│   │   ├── models/          # Monitor and CheckResult (Mongoose schemas)
+│   │   ├── controllers/     # Request handlers
+│   │   ├── routes/          # API routes
+│   │   ├── middleware/      # Validation rules and central error handler
+│   │   ├── services/        # pingService (runs one check), scheduler (node-cron)
+│   │   ├── app.js           # Express app, importable by tests
+│   │   └── server.js        # Connects DB, starts scheduler and HTTP server
+│   ├── tests/               # Jest + Supertest tests
 │   └── .env.example
 └── README.md
 ```
@@ -51,6 +61,7 @@ service-health-monitor/
 |---|---|---|
 | GET | `/api/monitors` | List monitors |
 | POST | `/api/monitors` | Create a monitor |
+| PUT | `/api/monitors/:id` | Update a monitor (API only, no UI yet) |
 | DELETE | `/api/monitors/:id` | Delete a monitor |
 | POST | `/api/monitors/:id/check` | Run a check now |
 | GET | `/api/monitors/:id/history` | Recent checks and uptime % |
@@ -60,7 +71,7 @@ service-health-monitor/
 **Prerequisites:** Node.js 18+, and a MongoDB database (local, or a free MongoDB Atlas cluster).
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/service-health-monitor.git
+git clone https://github.com/ardraas/service-health-monitor.git
 cd service-health-monitor
 
 # Backend
@@ -81,7 +92,13 @@ PORT=5000
 MONGO_URI=your_mongodb_connection_string_here
 ```
 
-TODO: make sure these names match your `.env.example`.
+```
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+MONGO_URI_TEST=your_test_database_connection_string
+```
+
+`MONGO_URI_TEST` must point to a **different database** from `MONGO_URI` (for example `healthmonitor_test`), because the tests delete data. The test setup refuses to run if the two are the same.
 
 ## Running the app
 
