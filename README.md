@@ -124,14 +124,41 @@ TODO: save screenshots in a `docs/` folder and link them here.
 
 ## Testing
 
-TODO: describe your tests once written (Jest and Supertest). Until then, summarize the manual testing you did, for example:
+The backend has **33 automated tests** (Jest + Supertest) in `server/tests/`:
 
-- Invalid URL, empty name, and out-of-range interval are rejected with an error message
-- Valid monitor appears on the dashboard and is checked
+| File | Tests | What it covers |
+|---|---|---|
+| `monitor.test.js` | 2 | Creating a monitor (201) and rejecting an invalid URL (400) |
+| `monitor.crud.test.js` | 16 | Validation edge cases, defaults and persistence, malformed vs unknown IDs, list order, delete with cascade |
+| `monitor.check.test.js` | 15 | Check endpoint (UP/DOWN classification, saved results), error fallback, history and uptime % |
+
+### Run the tests
+
+```bash
+cd server
+npm test
+```
+
+### How the tests work
+
+- **Isolated database:** tests use `MONGO_URI_TEST`, a separate database from the real one. The setup refuses to run if it is missing or equal to `MONGO_URI`, because the tests delete data. Every test starts from an empty database.
+- **No internet needed for checks:** the HTTP call in `pingService` is mocked with `jest.mock('axios')`, so tests can simulate a 200, a 500 or a network failure on demand and run fast and repeatably.
+- **No server needed:** Supertest sends requests straight into the Express `app` (which is exported separately from `server.js`), so tests never start the scheduler or open a port.
+- **Boundaries are tested on both sides:** interval 0, 1, 60 and 61; HTTP 399 (UP) and 400 (DOWN).
+
+### A bug the tests found
+
+The first version of the URL validator accepted `ftp://example.com`, but the pinger only makes HTTP requests, so such a monitor could never work. A test for it failed, and the fix was to restrict the rule to `http` and `https`.
+
+### Not covered by automated tests
+
+The scheduler's timing logic and the React frontend were tested manually only:
+
+- Invalid URL, empty name and out-of-range interval show an error message
+- A valid monitor appears on the dashboard and is checked
 - "Check now" adds a new result
-- Deleting a monitor removes it from the database (confirmed after page refresh)
+- Deleting a monitor removes it, confirmed after a page refresh
 - Stopping the backend shows an error message instead of a blank page
-
 ## Known limitations
 
 - No edit feature (monitors can only be added or deleted)
