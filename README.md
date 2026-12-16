@@ -162,9 +162,7 @@ The scheduler's timing logic and the React frontend were tested manually only:
 - No edit feature (monitors can only be added or deleted)
 - No user login, so all monitors are shared
 - No rate limiting on the API
-- TODO: do checks resume after a server restart? State what actually happens.
 - Check history is not pruned, so it grows over time
-- TODO: add anything else you notice
 
 ## AI development experience (Code0)
 
