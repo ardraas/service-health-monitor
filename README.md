@@ -163,6 +163,9 @@ The scheduler's timing logic and the React frontend were tested manually only:
 - No user login, so all monitors are shared
 - No rate limiting on the API
 - Check history is not pruned, so it grows over time
+- - Scheduling runs inside the API process once per minute, so timing is minute-level. After a restart the cron job is re-registered and overdue monitors are picked up on the next tick; checks missed while the server was off are not made up, so history has a gap.
+- Running several server instances would check each monitor several times.
+- Test coverage is for the backend only; the scheduler timing and the React UI were tested manually.
 
 ## AI development experience (Code0)
 
