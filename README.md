@@ -190,7 +190,7 @@ I used the Code0 VS Code extension from the testing phase onward, mainly as a re
 - Scheduling runs inside the API process once per minute, so timing is minute-level. After a restart the cron job is re-registered and overdue monitors are picked up on the next tick; checks missed while the server was off are not made up, so history has a gap.
 - Running several server instances would check each monitor several times.
 - Test coverage is for the backend only; the scheduler timing and the React UI were tested manually., see below.
-- **Outcome:** FILL IN, e.g. the limitations listed below.
+- **Outcome:** documented the in-process scheduler behaviour, restart catch-up gap, and multi-instance limitation under Known limitations.
 
 ## Author
 
