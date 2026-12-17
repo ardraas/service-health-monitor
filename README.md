@@ -21,10 +21,11 @@ A MERN-stack app that monitors websites and APIs. Add an endpoint, and the backe
 
 - **MongoDB** with Mongoose
 - **Express.js** and **Node.js**
-- **React** (Vite), Axios, Recharts
+- **React** (Vite) and Recharts
 - **node-cron** to run scheduled checks, **Axios** to make the HTTP requests
 - **express-validator** for input validation
 - **Jest** and **Supertest** for automated API tests
+
 ## Architecture
 
 ```
@@ -86,11 +87,6 @@ npm install
 ```
 
 ### Environment variables (`server/.env`)
-
-```
-PORT=5000
-MONGO_URI=your_mongodb_connection_string_here
-```
 
 ```
 PORT=5000
@@ -157,15 +153,15 @@ The scheduler's timing logic and the React frontend were tested manually only:
 - "Check now" adds a new result
 - Deleting a monitor removes it, confirmed after a page refresh
 - Stopping the backend shows an error message instead of a blank page
+
 ## Known limitations
 
 - No edit feature (monitors can only be added or deleted)
 - No user login, so all monitors are shared
 - No rate limiting on the API
 - Check history is not pruned, so it grows over time
-- - Scheduling runs inside the API process once per minute, so timing is minute-level. After a restart the cron job is re-registered and overdue monitors are picked up on the next tick; checks missed while the server was off are not made up, so history has a gap.
+- Scheduling runs inside the API process once per minute, so timing is minute-level. After a restart the cron job is re-registered and overdue monitors are picked up on the next tick; checks missed while the server was off are not made up.
 - Running several server instances would check each monitor several times.
-- Test coverage is for the backend only; the scheduler timing and the React UI were tested manually.
 
 ## AI development experience (Code0)
 
@@ -186,11 +182,8 @@ I used the Code0 VS Code extension from the testing phase onward, mainly as a re
 ### Task 3: Understanding the scheduler and restarts
 - **Asked:** how `scheduler.js` decides which monitors are due, and what happens on restart.
 - **Produced:** an explanation of the once-a-minute cron tick and the `lastCheckedAt` comparison, plus limitations (minute precision, multiple instances, no catch-up of missed checks).
-- **I verified/changed:** 
-- Scheduling runs inside the API process once per minute, so timing is minute-level. After a restart the cron job is re-registered and overdue monitors are picked up on the next tick; checks missed while the server was off are not made up, so history has a gap.
-- Running several server instances would check each monitor several times.
-- Test coverage is for the backend only; the scheduler timing and the React UI were tested manually., see below.
-- **Outcome:** documented the in-process scheduler behaviour, restart catch-up gap, and multi-instance limitation under Known limitations.
+- **I verified/changed:** I read `scheduler.js` and `server.js` and confirmed the explanation matches: the cron job is registered again on startup and each monitor's `lastCheckedAt` is stored in MongoDB. I did not test a real restart. I also noted that Code0's "overlapping checks" concern is unlikely here, because requests time out after 10 seconds and the cron ticks every 60.
+- **Outcome:** the scheduler limitations listed under Known limitations.
 
 ## Author
 
