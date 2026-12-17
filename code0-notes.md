@@ -16,10 +16,11 @@
 - **What I verified myself:** I compared each point with the code. Most were correct. One overstated: it said the network-failure test didn't check the saved `CheckResult`, but it already checked status and error. I chose not to test the axios `timeout`/`validateStatus` settings, since that would test implementation details rather than behaviour.
 - **Outcome:** added tests for status boundaries (200, 301, 399, 400, 404, 503), the `err.message` fallback, saved monitor state, response time, and a 500 on save failure.
 
+
 ## Activity 3: Understanding the scheduler and restart behaviour
 
 - **Task:** understand how scheduled checks work and what happens when the server restarts
 - **What I asked:** "Explain how server/src/services/scheduler.js decides which monitors are due for a check, and what happens to scheduled checks when the server restarts. List edge cases or limitations."
 - **What Code0 produced:** it read `scheduler.js` and `server.js` (I approved its read-only git and file-read commands first). It explained that a cron job runs once per minute, loads all monitors, and treats a monitor as due if it has no `lastCheckedAt` or if at least `intervalMinutes` have passed since it. On restart the cron job is registered again after the database connects, and the stored `lastCheckedAt` makes overdue monitors get picked up on the next tick, with no replay of missed checks. It listed limitations: minute-level precision, possible overlapping slow checks, multiple server instances checking the same monitor, and loading all monitors on every tick.
 - **What I verified myself:** I read `scheduler.js` and `server.js` and confirmed the explanation matches the code: the cron job is registered again on startup and each monitor's `lastCheckedAt` is stored in MongoDB. I did not test a real restart. I judged the "overlapping checks" concern unlikely here, because requests time out after 10 seconds and the cron ticks every 60 seconds.
-- **Outcome:** the scheduler limitations in the README's Known limitations section (minute-level timing, no catch-up of missed checks, multiple instances would duplicate checks).
+- **Outcome:** the scheduler limitations in the README's Known limitations section (minute-level timing, no catch-up of missed checks, multiple instances would duplicate checks).I did not test a real restart.
