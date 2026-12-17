@@ -17,6 +17,12 @@ A MERN-stack app that monitors websites and APIs. Add an endpoint, and the backe
 - Dashboard auto-refreshes every 30 seconds
 - Consistent JSON error responses from the API
 
+## Live demo
+
+**https://service-health-monitor.vercel.app/**
+
+The frontend is hosted on Vercel and the API on Render's free plan, which sleeps after about 15 minutes without requests, so the first load may take around a minute. While it sleeps the background scheduler does not run, so automatic checks only happen while the service is awake. Opening the dashboard wakes it up.
+
 ## Tech stack
 
 - **MongoDB** with Mongoose
@@ -110,7 +116,13 @@ cd client
 npm run dev
 ```
 
-Open http://localhost:5173. The server prints "MongoDB connected" and "Scheduler started" when it is ready.
+Once both servers are running, open `http://localhost:5173` in your browser (this address only works on your own machine). The server prints "MongoDB connected" and "Scheduler started" when it is ready.
+
+## Deployment
+
+- **Database:** MongoDB Atlas (free tier)
+- **Backend:** Render web service, root directory `server`, build `npm install`, start `npm start`, environment variables `MONGO_URI` and `NODE_VERSION=22`
+- **Frontend:** Vercel, root directory `client`, environment variable `VITE_API_URL` set to the Render URL plus `/api`
 
 ## Screenshots
 
@@ -162,6 +174,9 @@ The scheduler's timing logic and the React frontend were tested manually only:
 - Check history is not pruned, so it grows over time
 - Scheduling runs inside the API process once per minute, so timing is minute-level. After a restart the cron job is re-registered and overdue monitors are picked up on the next tick; checks missed while the server was off are not made up.
 - Running several server instances would check each monitor several times.
+- On the free hosting plan the server sleeps when idle, which pauses the scheduler. Moving the scheduler to a separate always-on worker would fix this.
+- `client/package.json` contains an `overrides` block that swaps Vite's native build tools (`rollup`, `esbuild`) for WebAssembly versions. I added it because my Windows laptop's security policy blocked the native binaries. On other machines it can be removed.
+- The CORS policy allows all origins, which is fine for a demo but should be restricted to the frontend's domain in production.
 
 ## AI development experience (Code0)
 
